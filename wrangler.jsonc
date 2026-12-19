@@ -11,6 +11,9 @@
     }
   ],
   "workers_dev": false,
+  "assets": {
+    "directory": "./public"
+  },
   "triggers": {
     "crons": [
       "17 * * * *"

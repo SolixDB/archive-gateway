@@ -13,7 +13,7 @@ https://archive.solixdb.com/pubnet/v1/chunks/004092.idx
 ...
 ```
 
-- `GET` and `HEAD` only; anything else is 405. Paths outside `/pubnet/v1/` are 404.
+- `GET` and `HEAD` only; anything else is 405. Paths outside `/pubnet/v1/` are 404, except the landing page's files (below).
 - Each request becomes a signed `GET` to B2 with a read-only key. The client's `Range` header is passed through, so a reader can fetch one ledger out of a 3 GB `.lcm`.
 - CORS is open (`Access-Control-Allow-Origin: *`), and `Content-Range`, `Content-Length`, `ETag` and `Accept-Ranges` are exposed, so a browser can read the archive directly.
 - `Content-Type` is `application/json` for `.json`, otherwise `application/octet-stream`.
@@ -25,6 +25,10 @@ https://archive.solixdb.com/pubnet/v1/chunks/004092.idx
 | everything else (`.idx`, `.hdr`, `.txidx`, `.acctidx`, chunk `.json`) | 1 year, `immutable`: written once, never changed |
 
 A `Range` request on a cached file is answered from the cache.
+
+## Landing page
+
+`https://archive.solixdb.com/` is a static page in `public/`: what the archive is, where to start, its live status and file list (read from `manifest.json` and each chunk's `.json` in the browser), and how to read a ledger. Cloudflare serves `public/` as static assets before the Worker runs, so these files never reach the Worker code; anything not in `public/` goes to the Worker as above. `robots.txt` keeps crawlers out of `/pubnet/`.
 
 ## Hourly trigger
 
