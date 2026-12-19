@@ -71,13 +71,13 @@ describe("proxy to B2", () => {
 
   it("no Range from the client means no Range to B2", async () => {
     const seen = origin(() => new Response("x"));
-    await call("/pubnet/v1/manifest.json");
+    await call("/pubnet/v1/chunks/000001.lcm");
     expect(seen[0].headers.has("Range")).toBe(false);
   });
 
   it("only Range is forwarded, not other client headers", async () => {
     const seen = origin(() => new Response("x"));
-    await call("/pubnet/v1/manifest.json", { headers: { Cookie: "a=b", "X-Test": "1" } });
+    await call("/pubnet/v1/chunks/000002.lcm", { headers: { Cookie: "a=b", "X-Test": "1" } });
     expect(seen[0].headers.has("Cookie")).toBe(false);
     expect(seen[0].headers.has("X-Test")).toBe(false);
   });
