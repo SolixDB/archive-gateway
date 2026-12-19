@@ -1,0 +1,32 @@
+# Reads the same ledgers through the gateway and from the SDF lake on a GitHub runner (O1).
+# Needs no secrets: it reads the public URL. Results in the run summary and the log.
+name: speed
+on:
+  workflow_dispatch:
+    inputs:
+      chunk: { description: "Chunk to read", required: true, default: "4092" }
+      ledgers: { description: "Ledgers to read from each source", required: true, default: "2000" }
+      threads: { description: "Requests in flight per source", required: true, default: "16" }
+permissions:
+  contents: read
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Inputs reach the shell as env vars, never pasted into the script.
+      CHUNK: ${{ inputs.chunk }}
+      LEDGERS: ${{ inputs.ledgers }}
+      THREADS: ${{ inputs.threads }}
+    steps:
+      - name: Check inputs
+        run: |
+          for v in CHUNK LEDGERS THREADS; do
+            [[ "${!v}" =~ ^[0-9]+$ ]] || { echo "::error::$v must be a number"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+      - name: Read through the gateway and from the lake
+        run: |
+          # pipefail: a failed read must fail the step, not be hidden by tee.
+          set -o pipefail
+          python3 -I scripts/speed.py https://archive.solixdb.com "$CHUNK" "$THREADS" "$LEDGERS" | tee -a "$GITHUB_STEP_SUMMARY"
