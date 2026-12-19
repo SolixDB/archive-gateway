@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolixDB Archive - Stellar ledger history as open files</title>
+<meta name="description" content="Stellar's ledger history as open files over plain HTTP: one file per 16,000 ledgers with index files beside it, every ledger checked against Stellar's hash chain.">
+<meta name="keywords" content="SolixDB, Stellar ledger history, Stellar archive, Stellar data, LedgerCloseMeta, Soroban events, blockchain data">
+<meta name="application-name" content="SolixDB">
+<meta name="theme-color" content="#030408">
+<link rel="canonical" href="https://archive.solixdb.com/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SolixDB">
+<meta property="og:title" content="SolixDB Archive - Stellar ledger history as open files">
+<meta property="og:description" content="Stellar's ledger history as open files over plain HTTP, every ledger checked against Stellar's hash chain.">
+<meta property="og:url" content="https://archive.solixdb.com/">
+<meta property="og:image" content="https://www.solixdb.com/opengraph-image">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@solixdb">
+<meta name="twitter:title" content="SolixDB Archive - Stellar ledger history as open files">
+<meta name="twitter:description" content="Stellar's ledger history as open files over plain HTTP, every ledger checked against Stellar's hash chain.">
+<meta name="twitter:image" content="https://www.solixdb.com/opengraph-image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"SolixDB Archive","url":"https://archive.solixdb.com/","description":"Stellar's ledger history as open files over plain HTTP: one file per 16,000 ledgers with index files beside it, every ledger checked against Stellar's hash chain.","keywords":["Stellar","ledger history","LedgerCloseMeta","Soroban"],"isAccessibleForFree":true,"creator":{"@type":"Organization","name":"SolixDB","url":"https://solixdb.com","sameAs":["https://github.com/solixdb","https://x.com/solixdb"]},"distribution":{"@type":"DataDownload","encodingFormat":"application/octet-stream","contentUrl":"https://archive.solixdb.com/pubnet/v1/manifest.json"}}
+</script>
+<style>
+  /* SolixDB colours: ink #030408, brand #1665ff (solixdb.com) */
+  :root { color-scheme: light dark; --fg: #0d1117; --muted: #5b6270; --bg: #fff; --line: #e3e6ec; --note: #f4f6fa; --accent: #1665ff; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #f2f4f8; --muted: #9aa3b2; --bg: #030408; --line: #1c212b; --note: #0c1018; --accent: #5b93ff; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { border-bottom: 1px solid var(--line); }
+  header div { max-width: 760px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 20px; }
+  header img { height: 28px; width: auto; display: block; }
+  header nav { margin-left: auto; display: flex; gap: 18px; font-size: 15px; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 20px; }
+  h2 { font-size: 1.3rem; margin: 36px 0 8px; }
+  a { color: var(--accent); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  pre, code { font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { background: var(--note); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+  code { background: var(--note); padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num, th.num { text-align: right; }
+  .table-wrap { overflow-x: auto; }
+  .err { color: #c0392b; }
+</style>
+</head>
+<body>
+<header><div>
+  <a href="/"><img src="/logo.png" alt="SolixDB" width="104" height="28"></a>
+  <nav><a href="https://solixdb.com">solixdb.com</a><a href="https://github.com/SolixDB/stellar-archive">GitHub</a></nav>
+</div></header>
+<main>
+  <h1>SolixDB Archive</h1>
+
+  <p>SolixDB Archive is the project to make all of Stellar's ledger history available as open files. Every ledger is stored exactly as Stellar exported it, checked against Stellar's hash chain, and served over plain HTTP. Reading it needs no database, no node and no API key: anyone can fetch a single ledger with a range request, or download whole files and keep their own copy.</p>
+
+  <p>The history is cut into chunks of 16,000 ledgers. Each chunk is one ledger file plus small index files, and once a chunk is sealed it never changes. A new chunk is added about once a day as the network moves on. The layout of every file is written down in Stellar's own XDR terms, so readers and other packers can be built without our code.</p>
+
+  <h2>Getting started</h2>
+  <ul>
+    <li><a href="https://github.com/SolixDB/stellar-archive/blob/main/docs/format.md">Read the file format</a></li>
+    <li><a href="/pubnet/v1/manifest.json">See what the archive holds now</a> (manifest.json)</li>
+    <li><a href="https://github.com/SolixDB/stellar-archive">Pack it yourself from GitHub</a></li>
+  </ul>
+
+  <h2>Status</h2>
+  <dl id="status"><dt>Loading</dt><dd>reading <a href="/pubnet/v1/manifest.json">manifest.json</a>…</dd></dl>
+
+  <h2>How to read it</h2>
+  <p>The manifest says which chunks exist. A ledger's chunk is <code>ledger / 16000</code>; its entry in the chunk's <code>.idx</code> gives the byte range of the ledger in the <code>.lcm</code>.</p>
+  <pre><code>curl https://archive.solixdb.com/pubnet/v1/manifest.json
+curl https://archive.solixdb.com/pubnet/v1/chunks/004092.json</code></pre>
+  <p>One ledger with two range requests, standard library only:</p>
+  <pre><code>import struct, sys, urllib.request
+
+BASE = "https://archive.solixdb.com/pubnet/v1/chunks"
+ledger = int(sys.argv[1])
+chunk, i = divmod(ledger, 16000)
+
+def get(name, start, end):
+    req = urllib.request.Request(f"{BASE}/{chunk:06}.{name}", headers={"Range": f"bytes={start}-{end}", "User-Agent": "solixdb-example"})
+    return urllib.request.urlopen(req).read()
+
+# 1. the .idx header length H sits at byte 8; entry i is 12 bytes at H + 12*i
+h = struct.unpack("&lt;I", get("idx", 8, 11))[0]
+offset, length = struct.unpack("&lt;QI", get("idx", h + 12 * i, h + 12 * i + 11))
+# 2. that byte range of the .lcm is one zstd frame: an XDR LedgerCloseMetaBatch
+sys.stdout.buffer.write(get("lcm", offset, offset + length - 1))</code></pre>
+  <pre><code>python3 read_ledger.py 65473815 | zstd -d &gt; 65473815.xdr</code></pre>
+  <p>The bytes are the SDF data lake's object for that ledger, unchanged: their MD5 equals the lake's ETag.</p>
+
+  <h2>Files</h2>
+  <details id="files">
+    <summary>Every sealed chunk, with sizes</summary>
+    <p id="files-note">Loading…</p>
+    <div class="table-wrap"><table id="files-table" hidden>
+      <thead><tr><th>Chunk</th><th>Ledgers</th><th class="num">.lcm</th><th class="num">All files</th><th>Download</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </details>
+</main>
+<script>
+  const BASE = "/pubnet/v1/";
+  const KINDS = ["lcm", "idx", "hdr", "txidx", "acctidx", "json"];
+  const pad = (id) => String(id).padStart(6, "0");
+  const num = (n) => n.toLocaleString("en-US");
+  const size = (b) => { const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0; while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; } return `${b.toFixed(i ? 2 : 0)} ${u[i]}`; };
+  const ago = (ms) => { const m = Math.round(ms / 60000); return m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+  const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+  let manifest;
+
+  // 1. status from the manifest (the Worker caches it 60 s)
+  async function status() {
+    const box = document.getElementById("status");
+    try {
+      const r = await fetch(BASE + "manifest.json");
+      if (!r.ok) throw new Error(`manifest.json: HTTP ${r.status}`);
+      manifest = await r.json();
+      const m = manifest, cs = m.chunk_size;
+      const ledgers = m.sealed.map(([a, b]) => `${num(a * cs)} – ${num((b + 1) * cs - 1)}`).join(", ");
+      const chunks = m.sealed.reduce((n, [a, b]) => n + b - a + 1, 0);
+      const rows = [
+        ["Ledgers", ledgers],
+        ["Chunks", `${num(chunks)} sealed (${m.sealed.map(([a, b]) => `${a}–${b}`).join(", ")})`],
+        ["Newest ledger", `${num(m.latest.ledger)}, closed ${new Date(m.latest.close_time * 1000).toISOString().replace(".000", "")} (${ago(Date.now() - m.latest.close_time * 1000)})`],
+        ["Last update", `${m.updated_at} (${ago(Date.now() - Date.parse(m.updated_at))})`],
+        ["Stored", size(m.size_bytes)],
+        ["Network", m.network],
+      ];
+      box.replaceChildren(...rows.flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+    } catch (e) {
+      box.replaceChildren(el("dt", "Error"), Object.assign(el("dd", String(e.message)), { className: "err" }));
+    }
+  }
+
+  // 2. file listing: each chunk's .json (cached a year) only when the list is opened, 8 at a time
+  async function files() {
+    const note = document.getElementById("files-note"), table = document.getElementById("files-table");
+    if (!manifest) { note.textContent = "The manifest didn't load, so there is no list."; return; }
+    const ids = manifest.sealed.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k)).sort((x, y) => y - x);
+    const rows = new Map(ids.map((id) => {
+      const tr = el("tr");
+      tr.append(el("td", pad(id)), el("td", `${num(id * manifest.chunk_size)} – ${num((id + 1) * manifest.chunk_size - 1)}`), Object.assign(el("td", "…"), { className: "num" }), Object.assign(el("td", "…"), { className: "num" }));
+      const dl = el("td");
+      KINDS.forEach((k, j) => { const a = el("a", k); a.href = `${BASE}chunks/${pad(id)}.${k}`; dl.append(a); if (j < KINDS.length - 1) dl.append(" "); });
+      tr.append(dl);
+      return [id, tr];
+    }));
+    table.tBodies[0].replaceChildren(...rows.values());
+    table.hidden = false;
+    let done = 0, failed = 0, next = 0;
+    const work = async () => {
+      while (next < ids.length) {
+        const id = ids[next++], cells = rows.get(id).children;
+        try {
+          const r = await fetch(`${BASE}chunks/${pad(id)}.json`);
+          if (!r.ok) throw new Error(r.status);
+          const f = (await r.json()).files;
+          cells[2].textContent = size(f.lcm.size);
+          cells[3].textContent = size(Object.values(f).reduce((n, x) => n + x.size, 0));
+        } catch { failed++; cells[2].textContent = cells[3].textContent = "error"; }
+        note.textContent = `${num(++done)} of ${num(ids.length)} chunks${failed ? `, ${failed} failed` : ""}. Sizes from each chunk's .json; the .json itself is not counted.`;
+      }
+    };
+    await Promise.all(Array.from({ length: 8 }, work));
+  }
+
+  status().then(() => document.getElementById("files").addEventListener("toggle", (e) => { if (e.target.open && !e.target.dataset.loaded) { e.target.dataset.loaded = "1"; files(); } }));
+</script>
+</body>
+</html>

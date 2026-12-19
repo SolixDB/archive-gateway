@@ -1,0 +1,19 @@
+# SolixDB Archive
+
+> Stellar's ledger history as open files over plain HTTP. One file per 16,000 ledgers with small index files beside it. Every ledger was checked against Stellar's hash chain when it was packed.
+
+## How to read it
+
+- `https://archive.solixdb.com/pubnet/v1/manifest.json`: which chunks exist (`sealed`, inclusive chunk-id ranges), the newest ledger, total size. Cached 60 s.
+- A ledger's chunk is `ledger / 16000`, zero-padded to 6 digits: `pubnet/v1/chunks/004092.lcm`.
+- `{id}.json`: the chunk's first and last ledger, hashes, and size + sha256 of each file.
+- `{id}.idx`: the header length H is a little-endian u32 at byte 8; entry `i = ledger % 16000` is 12 bytes at `H + 12*i`: offset (u64 LE) and length (u32 LE) of the ledger in the `.lcm`.
+- That byte range of the `.lcm` is one zstd frame of an XDR `LedgerCloseMetaBatch`, byte for byte the SDF data lake's object for that ledger.
+- HTTP Range requests and CORS work on every file.
+
+## Links
+
+- [File format](https://github.com/SolixDB/stellar-archive/blob/main/docs/format.md): every byte defined in Stellar's XDR terms
+- [stellar-archive](https://github.com/SolixDB/stellar-archive): the packer
+- [archive-gateway](https://github.com/SolixDB/archive-gateway): the server
+- [SolixDB](https://solixdb.com)

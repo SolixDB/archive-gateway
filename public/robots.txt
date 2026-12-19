@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+# the data files are up to ~3 GB each: crawlers index the page, not the files
+Disallow: /pubnet/
+Sitemap: https://archive.solixdb.com/sitemap.xml

@@ -1,0 +1,10 @@
+{
+  "name": "SolixDB Archive",
+  "short_name": "SolixDB",
+  "description": "Stellar's ledger history as open files over plain HTTP.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#030408",
+  "theme_color": "#030408",
+  "icons": [{ "src": "/favicon.ico", "sizes": "any", "type": "image/x-icon" }]
+}
