@@ -6,6 +6,7 @@ export interface Env {
   B2_BUCKET: string;
   B2_KEY_ID: string; // read-only key
   B2_KEY: string;
+  GH_TOKEN: string;
 }
 
 const PREFIX = "/pubnet/v1/";
@@ -77,5 +78,29 @@ export default {
     await caches.default.put(key, withHeaders(whole, path));
     // the cache can refuse a file (too large, or no cache on this host): then go to B2 again
     return (await fromCache()) ?? withHeaders(await fromB2(env, path, range), path);
+  },
+  // Cloudflare's cron starts the hourly seal: GitHub's own schedule didn't fire
+  async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
+    // 1. no token, no request
+    if (!env.GH_TOKEN) throw new Error("GH_TOKEN is not set");
+
+    // 2. start archive-hourly on main; no inputs, so the workflow's max_chunks default applies
+    const res = await fetch(
+      "https://api.github.com/repos/SolixDB/stellar-archive/actions/workflows/archive-hourly.yml/dispatches",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.GH_TOKEN}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json",
+          "User-Agent": "archive-gateway", // GitHub rejects requests without one
+        },
+        body: JSON.stringify({ ref: "main" }),
+      },
+    );
+
+    // 3. a throw marks the run failed in Cron Events; the body is GitHub's message, never the token
+    if (!res.ok) throw new Error(`dispatch failed: ${res.status} ${await res.text()}`);
   },
 };

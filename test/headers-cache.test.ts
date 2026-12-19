@@ -7,6 +7,7 @@ const env: Env = {
   B2_BUCKET: "bucket",
   B2_KEY_ID: "key-id",
   B2_KEY: "key",
+  GH_TOKEN: "gh-token",
 };
 
 // Replaces B2: answers a Range itself, like B2 does, and records every request

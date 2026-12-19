@@ -7,6 +7,7 @@ const env: Env = {
   B2_BUCKET: "bucket",
   B2_KEY_ID: "key-id",
   B2_KEY: "key",
+  GH_TOKEN: "gh-token",
 };
 
 // Replaces the origin: records every request the Worker sends to B2
