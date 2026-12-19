@@ -1,4 +1,4 @@
-# archive-gateway
+<p align="center"><img src="docs/images/banner.svg" alt="archive-gateway" width="100%"></p>
 
 The Cloudflare Worker in front of the SolixDB archive. It serves the archive's files from a private B2 bucket at `https://archive.solixdb.com/pubnet/v1/...`, and once an hour it starts the job that adds new ledgers to the archive.
 
