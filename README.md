@@ -32,7 +32,7 @@ A `Range` request on a cached file is answered from the cache.
 
 ## Hourly trigger
 
-A Cron Trigger (minute 17 of every hour, UTC) calls GitHub's workflow dispatch API to start `archive-hourly` in [stellar-archive](https://github.com/SolixDB/stellar-archive). That workflow seals every chunk the SDF data lake now has in full and writes a new `manifest.json`. The work runs on GitHub; the Worker only starts it. A failed dispatch shows as a failed run in the Worker's Cron Events.
+A Cron Trigger (minute 27 of every hour, UTC, just after the SDF data lake's hourly upload) calls GitHub's workflow dispatch API to start `archive-hourly` in [stellar-archive](https://github.com/SolixDB/stellar-archive). That workflow seals every chunk the lake now has in full, copies the ledgers after it into an hourly tail file, updates the indexes and writes a new `manifest.json`. The work runs on GitHub; the Worker only starts it. A failed dispatch shows as a failed run in the Worker's Cron Events.
 
 ## Secrets
 

@@ -3,7 +3,6 @@
   "name": "archive-gateway",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-19",
-  // the custom domain is the only door: workers.dev has no cache
   "routes": [
     {
       "pattern": "archive.solixdb.com",
@@ -16,7 +15,16 @@
   },
   "triggers": {
     "crons": [
-      "17 * * * *"
+      "27 * * * *"
     ]
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": false
+    }
   }
 }

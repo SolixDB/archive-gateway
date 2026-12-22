@@ -23,7 +23,7 @@ function github(respond: (req: Request) => Response) {
   return seen;
 }
 
-const controller = { cron: "17 * * * *", scheduledTime: Date.now(), noRetry() {} } as ScheduledController;
+const controller = { cron: "27 * * * *", scheduledTime: Date.now(), noRetry() {} } as ScheduledController;
 const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
 const run = (e: Env = env) => worker.scheduled(controller, e, ctx);
 
